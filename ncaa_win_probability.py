@@ -420,6 +420,21 @@ class NCAAWinPredictor:
             records.append({"TeamA": na, "TeamB": nb,
                             "WinProbA": round(p, 4), "WinProbB": round(1 - p, 4)})
         return pd.DataFrame(records)
+    
+    def predict_all_matchups(self, games: pd.DataFrame, season=2026) -> pd.DataFrame:
+        """
+        Predict win probabilities for all possible matchups. Required for Kaggle March Madness submission
+        
+        Returns pd.DataFrame with columns: TeamA, TeamB, WinProbA
+        """
+        preds = []
+        for _, row in games.iterrows():
+            parts = row['ID'].split("_")
+            t1, t2 = int(parts[1]), int(parts[2])
+            p = self.predict(t1, t2, season=season, verbose=False)
+            preds.append(p)
+        games["Pred"] = preds
+        return games
 
     def top_teams(self, season=None, n: int = 25) -> pd.DataFrame:
         """
